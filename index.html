@@ -881,9 +881,9 @@ if(location.hash){setTimeout(function(){var t=document.querySelector(location.ha
 /* Site pulse: all-time numbers (Google Analytics, via the backend, cached 6 h)
    and the top-rated study pages (from /data/ratings.json). Hidden until data arrives. */
 (function(){
-  var L={en:{users:'visitors',views:'pages read',ret:'came back again',since:'Since {d} · counted by Google Analytics',top:'Top rated by students:'},
-    te:{users:'సందర్శకులు ఇప్పటివరకు',views:'పేజీలు చదివారు',ret:'మళ్ళీ తిరిగి వచ్చారు',since:'{d} నుంచి · Google Analytics లెక్క',top:'విద్యార్థులు ఎక్కువ రేట్ చేసినవి:'},
-    hi:{users:'अब तक आए लोग',views:'पेज पढ़े गए',ret:'दोबारा लौटकर आए',since:'{d} से · Google Analytics के अनुसार',top:'विद्यार्थियों की सबसे पसंदीदा:'}};
+  var L={en:{users:'visitors',views:'pages read',ret:'came back again',since:'Since {d} · counted by Google Analytics',upd:' · updated {t} ago',top:'Top rated by students:'},
+    te:{users:'సందర్శకులు ఇప్పటివరకు',views:'పేజీలు చదివారు',ret:'మళ్ళీ తిరిగి వచ్చారు',since:'{d} నుంచి · Google Analytics లెక్క',upd:' · {t} క్రితం అప్‌డేట్',top:'విద్యార్థులు ఎక్కువ రేట్ చేసినవి:'},
+    hi:{users:'अब तक आए लोग',views:'पेज पढ़े गए',ret:'दोबारा लौटकर आए',since:'{d} से · Google Analytics के अनुसार',upd:' · {t} पहले अपडेट',top:'विद्यार्थियों की सबसे पसंदीदा:'}};
   var el=document.getElementById('pulse'),pm=document.getElementById('pmeta'); if(!el||!pm)return;
   var S=null,R=null;
   function lg(){var l=document.documentElement.lang;return L[l]?l:'en'}
@@ -896,7 +896,8 @@ if(location.hash){setTimeout(function(){var t=document.querySelector(location.ha
       el.querySelector('[data-pu=ret]').textContent=S.returning_pct+'%';
       var d=S.since?new Date(S.since+'T00:00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'}):'';
       ['users','views','ret'].forEach(function(k){el.querySelector('[data-pl='+k+']').textContent=t[k]});
-      pm.querySelector('[data-pl=since]').textContent=d?t.since.replace('{d}',d):'';
+      var ag='';if(S.generated_at){var mi=Math.max(1,Math.round((Date.now()-Date.parse(S.generated_at))/60000));ag=t.upd.replace('{t}',mi<60?mi+' min':Math.round(mi/60)+' h')}
+      pm.querySelector('[data-pl=since]').textContent=d?t.since.replace('{d}',d)+ag:'';
       el.hidden=false;pm.hidden=false;
     }
     var tb=pm.querySelector('[data-pu=top]');
@@ -905,7 +906,7 @@ if(location.hash){setTimeout(function(){var t=document.querySelector(location.ha
       
     }
   }
-  fetch('https://lawsticker-backend-494996217030.europe-west1.run.app/api/site-stats').then(function(r){return r.json()}).then(function(d){if(d&&d.ok&&d.users>0){S=d;paint()}}).catch(function(){});
+  fetch('https://lawsticker-backend-494996217030.europe-west1.run.app/api/site-stats',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){if(d&&d.ok&&d.users>0){S=d;paint()}}).catch(function(){});
   fetch('/data/ratings.json?v='+Math.floor(Date.now()/600000),{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
     var p=(d&&d.pages)||{},a=[];
     for(var k in p){var e=p[k];if(e.n>=5&&e.t)a.push({p:k,t:e.t.length>38?e.t.slice(0,36)+'…':e.t,a:(Math.round(e.s/e.n*10)/10).toFixed(1),s:e.s/e.n,n:e.n})}
