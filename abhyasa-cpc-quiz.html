@@ -39,6 +39,11 @@ nav .r{margin-left:auto;font-size:13px;color:var(--mute);border:1px solid var(--
 .tabs button small{display:block;font-weight:500;font-size:12px;color:#C9CFF0}
 .tabs button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
 .tabs button[aria-pressed=true] small{color:var(--mute)}
+.crowd{margin-top:12px;font-size:14.5px;color:#fff;background:rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;line-height:1.4}
+.crowd b{color:var(--gold);font-size:17px}
+.crowd span{font-size:13px;color:#D6DCF5}
+.youare{margin:12px auto 0;max-width:46ch;background:var(--paper);border-radius:12px;padding:9px 12px;font-size:14.5px;color:var(--ink)}
+.youare b{color:var(--indigo)}
 .mast{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:14px;color:#D6DCF5}
 .mast .bar{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
 .mast .bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
@@ -47,7 +52,7 @@ nav .r{margin-left:auto;font-size:13px;color:var(--mute);border:1px solid var(--
 .how div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;font-size:13px;color:var(--mute);line-height:1.35}
 .how b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:2px}
 .how span{font-size:20px;display:block;margin-bottom:2px}
-.lvls{list-style:none;margin:14px 0 0;display:grid;gap:10px}
+.lvls{list-style:none;margin:14px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .lvl{width:100%;display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;text-align:left}
 .lvl:hover{border-color:var(--indigo)}
 .lvl .no{flex:none;width:40px;height:40px;border-radius:12px;background:var(--paper);color:var(--indigo);display:grid;place-items:center;font-weight:800;font-size:19px;font-stretch:85%}
@@ -190,6 +195,7 @@ function home(){
   var h='<header class="hero"><small>Abhyasa · '+esc(D.short)+' · Recall Quiz</small><h1>Train your memory, paper by paper</h1>'+
     '<p>Every topic of the paper, in short rounds. Recall first, learn from each answer, and the cards you miss come back until you get them right.</p>'+
     '<div class="tabs">'+D.papers.map(function(p){return '<button type="button" data-p="'+p.n+'" aria-pressed="'+(p.n===P)+'">Paper '+p.n+'<small>'+esc(p.title)+'</small></button>';}).join('')+'</div>'+
+    '<p class="crowd" id="crowd" hidden></p>'+
     '<div class="mast"><span>Paper '+P+' mastery</span><span class="bar"><i style="width:'+m+'%"></i></span><b>'+m+'%</b></div></header>'+
     '<div class="how"><div><span>🧠</span><p><b>Recall first</b>Say the answer in your head before the options appear.</p></div>'+
     '<div><span>💡</span><p><b>Learn from each answer</b>Every answer shows why, with the memory hook.</p></div>'+
@@ -205,6 +211,7 @@ function home(){
     '<p class="note">Do the rounds in order the first time. Come back to <b>Mixed recall</b> the next day: it starts with the cards you missed before.</p>';
   app.innerHTML=h;
   app.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){P=+b.dataset.p;history.replaceState(null,'','#p'+P);home();};});
+  crowd();
   app.querySelectorAll('.lvl').forEach(function(b){b.onclick=function(){start(+b.dataset.l);};});
   window.scrollTo(0,0);
 }
@@ -369,12 +376,32 @@ function matchc(c,cd,id){
   draw();
 }
 
+var API='https://lawsticker-backend-494996217030.europe-west1.run.app/api/quiz-event', SKEY='abhyasa-quiz-'+D.key, STATS=null;
+function today(){return new Date(Date.now()+330*60000).toISOString().slice(0,10);}
+function fmt(n){return Number(n).toLocaleString('en-IN');}
+function crowd(){
+  function put(){
+    var el=document.getElementById('crowd'); if(!el||!STATS)return;
+    var s=STATS[SKEY]||{}, tot=s.tests||0, td=((s.days||{})[today()]||{}).tests||0, pp=(s.files||{})['p'+P]||0;
+    if(tot<10){el.hidden=true;return;}
+    el.innerHTML='👥 <b>'+fmt(tot)+'</b> quiz rounds completed by students'+(td?' · <b>'+fmt(td)+'</b> today':'')+(pp?'<br><span>Paper '+P+': '+fmt(pp)+' rounds</span>':'');
+    el.hidden=false;
+  }
+  if(STATS)return put();
+  fetch('data/quiz-stats.json?'+Date.now()).then(function(r){return r.json();}).then(function(d){STATS=d||{};put();}).catch(function(){});
+}
+function count(cb){
+  if(navigator.webdriver||/^(localhost|127\.)/.test(location.hostname))return;
+  try{fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:SKEY,e:'test',f:'p'+P}),keepalive:true})
+    .then(function(r){return r.json();}).then(function(j){if(j&&j.ok&&j.tests){if(STATS){STATS[SKEY]=j;}cb(j);}}).catch(function(){});}catch(e){}
+}
 function result(){
   var ids=Object.keys(play.res), sum=0;
   ids.forEach(function(id){sum+=play.res[id];});
   var p=ids.length?Math.round(100*sum/ids.length):0, k=stars(p), l=PP.levels[play.li], st=load();
   if(!play.only){var prev=st.best[play.li]; if(prev==null||p>prev)st.best[play.li]=p; save(st);}
   ev('abhyasa_quiz_finish',{subject:D.key,paper:P,level:play.li+1,score:p});
+  count(function(j){var el=document.getElementById('youare');if(el&&j.tests>=10){el.innerHTML='🎉 That was round <b>#'+fmt(j.tests)+'</b> completed on this '+esc(D.short)+' quiz. You are in good company: keep going!';el.hidden=false;}});
   var per={};
   ids.forEach(function(id){var n=PP.cards[id].n;if(!n)return;(per[n]=per[n]||[]).push(play.res[id]);});
   var tns=Object.keys(per).map(Number).sort(function(a,b){return a-b;});
@@ -387,7 +414,7 @@ function result(){
   app.innerHTML='<section class="card res"><div class="ring" style="--p:'+p+'"><div><b>'+p+'%</b><small>first try</small></div></div>'+
     '<div class="stars" aria-label="'+k+' of 3 stars">'+starHtml(k)+'</div><h2>'+label(p)+'</h2>'+
     '<p>'+esc(play.only?'Practice of missed cards':l.name+' · '+l.sub)+' · '+ids.length+' cards. Every missed card came back once, so you have now seen the right answer to all of them.</p>'+
-    '<div class="tiles">'+tiles+'</div>'+fix+
+    '<p class="youare" id="youare" hidden></p><div class="tiles">'+tiles+'</div>'+fix+
     '<div class="acts">'+nextL+(missed.length?'<button class="btn gold wide" type="button" id="pm">Practise the '+missed.length+' card'+(missed.length>1?'s':'')+' I missed</button>':'')+
     '<button class="btn ghost wide" type="button" id="ag">Try this round again</button><button class="btn ghost wide" type="button" id="bk">Back to all rounds</button></div></section>';
   if(document.getElementById('nl'))document.getElementById('nl').onclick=function(){start(play.li+1);};
