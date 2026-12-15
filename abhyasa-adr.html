@@ -42,6 +42,9 @@ nav .r{margin-left:auto;font-size:13px;color:var(--mute);border:1px solid var(--
 .qzh .qt small{display:block;font-size:13.5px;line-height:1.3;margin-top:2px;color:#3D3300}
 .qzh .qa,.qzb .qa{flex:none;background:var(--ink);color:#fff;font-weight:800;font-size:14px;border-radius:999px;padding:7px 12px}
 @keyframes qglow{50%{box-shadow:0 0 0 8px rgba(255,183,3,.15)}}
+.pairl{display:flex;align-items:center;gap:10px;margin-top:10px;background:#fff;color:var(--ink);text-decoration:none;border-radius:14px;padding:10px 12px;font-size:14.5px;line-height:1.3}
+.pairl b{color:var(--indigo)}
+.pairl .qa{flex:none;margin-left:auto;background:var(--indigo);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:6px 11px}
 .qzb{display:flex;align-items:center;gap:12px;margin:10px 0 4px;background:var(--indigo);color:#fff;text-decoration:none;border-radius:14px;padding:12px}
 .qzb .qi{font-size:28px;line-height:1}
 .qzb span:nth-child(2){flex:1;min-width:0}
@@ -141,8 +144,20 @@ details.qz summary{color:#1F7A55}
 .ans .dia{border:1.5px dashed var(--indigo);border-radius:12px;padding:8px 10px 2px;margin:4px 0 12px;background:#fff}
 .ans .dia .dh{font-weight:700;font-size:13.5px;color:var(--indigo);margin-bottom:4px}
 footer{font-size:13px;color:var(--mute);text-align:center;margin-top:10px}
-@media (max-width:520px){.pa{flex-direction:row}.tip{margin-left:0}.nums b{font-size:26px}.ilac .r{grid-template-columns:1fr}.ilac .k{padding:6px 10px}details{margin-left:0}.ph{flex-direction:column}}
+@media (max-width:520px){.pa{flex-direction:row;flex-wrap:wrap;flex:1 1 auto}.tip{margin-left:0}.nums b{font-size:26px}.ilac .r{grid-template-columns:1fr}.ilac .k{padding:6px 10px}details{margin-left:0}.ph{flex-direction:column}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.lsn{flex:none;margin-left:auto;align-self:flex-start;font:inherit;font-size:13px;font-weight:700;background:#fff;color:var(--indigo);border:1.5px solid var(--indigo);border-radius:999px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.lsn.on{background:var(--indigo);color:#fff}
+.lsp{flex:none;font:inherit;font-size:13px;font-weight:700;background:var(--indigo);color:#fff;border:0;border-radius:999px;padding:7px 12px;cursor:pointer}
+.spk{background:#FFF3C4!important;box-shadow:-4px 0 0 var(--gold);border-radius:6px;transition:background .2s}
+.player{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(640px,calc(100% - 20px));z-index:50;display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border-radius:16px;padding:8px 10px;box-shadow:0 6px 24px rgba(23,24,63,.35)}
+.player[hidden]{display:none}
+.player .pt{flex:1;min-width:0;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .pt small{display:block;color:#AEB4DA;font-size:11.5px}
+.player button{flex:none;font:inherit;font-weight:800;font-size:15px;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:10px;min-width:38px;height:38px;padding:0 8px;cursor:pointer}
+.player .pp{background:var(--gold);color:var(--ink)}
+.player button:focus-visible,.lsn:focus-visible,.lsp:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media print{.lsn,.lsp,.player{display:none!important}}
 @media print{body{background:#fff;padding:0}nav,.jump,.all,.how{display:none}.hero{background:#fff;color:var(--ink);padding:0}.hero p{color:var(--ink)}.paper{border:0;padding:0;break-before:page}.q{break-inside:auto}summary{display:none}details{margin-left:38px}}
 </style>
 </head>
@@ -160,6 +175,7 @@ footer{font-size:13px;color:var(--mute);text-align:center;margin-top:10px}
     <a href="#paper3">Paper 3<small>The rest of the syllabus</small></a>
   </div>
   <a class="qzh" href="abhyasa-adr-quiz.html"><span class="nw">NEW</span><span class="qi">🧠</span><span class="qt"><b>Recall Quiz</b><small>Train your memory on all three papers: short rounds, every topic, scores and stars</small></span><span class="qa">Start →</span></a>
+  <a class="pairl" href="abhyasa-dont-mix.html#adr"><span>⚖️</span><span><b>Don't mix these up</b><br>4 confusing pairs side by side, each with a trick</span><span class="qa">Open →</span></a>
   <div class="dls">
     <p>🖨️ <b>Handwritten model answers to print</b> <span id="dlc" hidden></span></p>
     <div><a class="dl" href="downloads/notes/abhyasa/ADR_Abhyasa_Paper_1.pdf" download data-ev="abhyasa_adr_p1" data-f="p1">Paper 1 <small>15 pp</small></a><a class="dl" href="downloads/notes/abhyasa/ADR_Abhyasa_Paper_2.pdf" download data-ev="abhyasa_adr_p2" data-f="p2">Paper 2 <small>13 pp</small></a><a class="dl" href="downloads/notes/abhyasa/ADR_Abhyasa_Paper_3.pdf" download data-ev="abhyasa_adr_p3" data-f="p3">Paper 3 <small>13 pp</small></a></div>
@@ -248,6 +264,79 @@ document.querySelectorAll('.all').forEach(function(b){
   });
 })();
 window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true;});});
+
+/* 🔊 Listen: reads the memory hook and the answer aloud with the phone's own voice */
+(function(){
+  if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance)return;
+  var syn=window.speechSynthesis, rates=[1,1.25,0.9], ri=0, queue=[], qi=0, segs=[], si=0, ci=0, chunks=[], tok=0, playing=false, cur=null;
+  var bar=document.createElement('div');bar.className='player';bar.hidden=true;bar.setAttribute('role','region');bar.setAttribute('aria-label','Listening');
+  bar.innerHTML='<button class="pp" type="button" aria-label="Pause">⏸</button><span class="pt"></span><button class="sp" type="button" aria-label="Speed">1×</button><button class="nx" type="button" aria-label="Next answer">⏭</button><button class="cl" type="button" aria-label="Stop">✕</button>';
+  document.body.appendChild(bar);
+  var pp=bar.querySelector('.pp'), pt=bar.querySelector('.pt'), sp=bar.querySelector('.sp');
+  var R={I:1,V:5,X:10,L:50,C:100};
+  function rom(s){var n=0;for(var i=0;i<s.length;i++){var a=R[s[i]],b=R[s[i+1]]||0;n+=a<b?-a:a;}return n;}
+  function norm(t){
+    return t.replace(/\bO\.([IVXLC]+)\b/g,function(m,r){return 'Order '+rom(r);})
+      .replace(/\bSs?\.\s?(\d)/g,'Section $1').replace(/\bArts?\.\s?(\d)/g,'Article $1').replace(/\br\.\s?(\d)/g,'rule $1').replace(/\bRules?\s(\d)/g,'Rule $1')
+      .replace(/\bv\.\s/g,'versus ').replace(/\be\.g\./g,'for example').replace(/\bi\.e\./g,'that is').replace(/\betc\./g,'etcetera')
+      .replace(/₹\s?([\d,]+)/g,'$1 rupees').replace(/→/g,', then ').replace(/[–—]/g,' to ').replace(/&/g,' and ').replace(/\s+/g,' ').trim();
+  }
+  function split(t){var out=[],parts=t.match(/[^.!?;:]+[.!?;:]*\s*/g)||[t],buf='';
+    parts.forEach(function(p){if((buf+p).length>200&&buf){out.push(buf);buf='';}buf+=p;});if(buf.trim())out.push(buf);return out;}
+  function segsOf(a){
+    var out=[], t=a.querySelector('.qt'), tip=a.querySelector('.tip p'), ans=a.querySelector('.ans');
+    out.push({el:a.querySelector('.qh'),t:'Question '+(a.querySelector('.qn')||{}).textContent+'. '+(t?t.textContent:'')});
+    if(tip)out.push({el:a.querySelector('.tip'),t:'Memory hook. '+tip.textContent});
+    if(ans)Array.prototype.forEach.call(ans.children,function(c){
+      if(c.matches('.dia')){var it=c.querySelectorAll('li');var tx;
+        if(it.length)tx=Array.prototype.map.call(it,function(x){return x.textContent;}).join('; ');
+        else tx=Array.prototype.map.call(c.querySelectorAll('tr'),function(r){return Array.prototype.map.call(r.children,function(x){return x.textContent;}).join(', ');}).join('. ');
+        out.push({el:c,t:'Draw this in your answer. '+tx});}
+      else if(c.matches('.ilac')){Array.prototype.forEach.call(c.querySelectorAll('.r'),function(r){out.push({el:r,t:r.querySelector('.k').textContent+'. '+r.lastElementChild.textContent});});}
+      else if(!c.matches('details,.dh,script,style')&&c.textContent.trim())out.push({el:c,t:c.textContent});
+    });
+    return out;
+  }
+  function voice(){var v=syn.getVoices()||[],pick=null;['en-IN','en_IN','en-GB','en-US'].some(function(l){pick=v.filter(function(x){return x.lang===l||x.lang.replace('_','-')===l;})[0];return !!pick;});return pick;}
+  function mark(el){if(cur)cur.classList.remove('spk');cur=el;if(el){el.classList.add('spk');var r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight-70)el.scrollIntoView({block:'center',behavior:'smooth'});}}
+  function btnState(){document.querySelectorAll('.lsn').forEach(function(b){b.classList.toggle('on',playing&&queue[qi]===b.closest('article'));b.textContent=(playing&&queue[qi]===b.closest('article'))?'⏸ Pause':'🔊 Listen';});pp.textContent=playing?'⏸':'▶';pp.setAttribute('aria-label',playing?'Pause':'Play');}
+  function loadArticle(){var a=queue[qi];segs=segsOf(a);si=0;ci=0;chunks=split(norm(segs[0].t));var d=a.querySelector('details.ad');
+    pt.innerHTML='Q'+(a.querySelector('.qn')||{}).textContent+' · '+((a.querySelector('.qt')||{}).textContent||'')+'<small>'+(queue.length>1?(qi+1)+' of '+queue.length+' answers':'Listening')+'</small>';d&&(d._lsn=1);}
+  function speak(){
+    var my=++tok; if(!playing)return;
+    if(ci>=chunks.length){si++;ci=0;
+      if(si>=segs.length){qi++; if(qi>=queue.length){stop();return;} loadArticle();}
+      else chunks=split(norm(segs[si].t));
+      return speak();}
+    var s=segs[si]; if(s.el&&s.el.closest('details.ad')){s.el.closest('details.ad').open=true;}
+    mark(s.el);
+    var u=new SpeechSynthesisUtterance(chunks[ci]);var v=voice();if(v){u.voice=v;u.lang=v.lang;}else u.lang='en-IN';u.rate=rates[ri];
+    u.onend=function(){if(my!==tok)return;ci++;speak();};
+    u.onerror=function(e){if(my!==tok)return;if(e&&(e.error==='interrupted'||e.error==='canceled'))return;ci++;speak();};
+    syn.speak(u);
+  }
+  function start(list,i){syn.cancel();queue=list;qi=i||0;loadArticle();playing=true;bar.hidden=false;btnState();speak();
+    try{if(window.gtag)gtag('event','abhyasa_listen',{page:location.pathname,count:list.length});}catch(e){}}
+  function pause(){playing=false;tok++;syn.cancel();btnState();}
+  function resume(){playing=true;bar.hidden=false;btnState();speak();}
+  function stop(){playing=false;tok++;syn.cancel();mark(null);bar.hidden=true;queue=[];btnState();}
+  pp.onclick=function(){playing?pause():resume();};
+  bar.querySelector('.cl').onclick=stop;
+  bar.querySelector('.nx').onclick=function(){if(!queue.length)return;tok++;syn.cancel();qi++;if(qi>=queue.length){stop();return;}loadArticle();playing=true;btnState();speak();};
+  sp.onclick=function(){ri=(ri+1)%rates.length;sp.textContent=rates[ri]+'×';if(playing){tok++;syn.cancel();speak();}};
+  document.querySelectorAll('article.q').forEach(function(a){
+    var b=document.createElement('button');b.type='button';b.className='lsn';b.textContent='🔊 Listen';b.setAttribute('aria-label','Listen to this answer');
+    b.onclick=function(){if(queue[qi]===a&&queue.length){playing?pause():resume();}else start([a],0);};
+    a.querySelector('.qh').appendChild(b);
+  });
+  document.querySelectorAll('.all').forEach(function(all){
+    var p=all.dataset.p, b=document.createElement('button');b.type='button';b.className='lsp';b.textContent='🔊 Listen to Paper '+p;
+    b.onclick=function(){start(Array.prototype.slice.call(document.querySelectorAll('#paper'+p+' article.q')),0);};
+    all.parentNode.insertBefore(b,all);
+  });
+  if(syn.onvoiceschanged!==undefined)syn.onvoiceschanged=function(){};
+  addEventListener('pagehide',function(){syn.cancel();});
+})();
 (function(){var m=/^#p\d+q\d+$/.test(location.hash)&&document.querySelector(location.hash);if(m){var d=m.querySelector('details.ad');if(d)d.open=true;setTimeout(function(){m.scrollIntoView();},50);}})();
 </script>
 <script src="visit.js" defer></script>
