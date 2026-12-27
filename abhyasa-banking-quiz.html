@@ -416,9 +416,9 @@ function result(){
   count(function(j){var el=document.getElementById('youare');if(el&&j.tests>=10){el.innerHTML='🎉 That was round <b>#'+fmt(j.tests)+'</b> completed on this '+esc(D.short)+' quiz. You are in good company: keep going!';el.hidden=false;}});
   var per={};
   ids.forEach(function(id){var n=PP.cards[id].n;if(!n)return;(per[n]=per[n]||[]).push(play.res[id]);});
-  var tns=Object.keys(per).map(Number).sort(function(a,b){return a-b;});
+  var tns=PP.topics.map(function(t){return t.n;}).filter(function(n){return per[n];});
   var tiles=tns.map(function(n){var a=per[n],s=0;a.forEach(function(x){s+=x;});var q=Math.round(100*s/a.length),t=topic(n);
-    return '<div class="tile '+(q>=90?'g':q>=60?'a':'r')+'"><b>Q'+n+' · '+q+'%</b>'+esc(t.short)+'</div>';}).join('');
+    return '<div class="tile '+(q>=90?'g':q>=60?'a':'r')+'"><b>Q'+(t.lab||n)+' · '+q+'%</b>'+esc(t.short)+'</div>';}).join('');
   var weak=tns.filter(function(n){var a=per[n],s=0;a.forEach(function(x){s+=x;});return s/a.length<0.9;});
   var missed=ids.filter(function(id){return play.res[id]<1;});
   var fix=weak.length?'<div class="fix"><h3>Revise these hooks once more</h3>'+weak.map(function(n){var t=topic(n);return '<div class="it"><b>Q'+n+' · '+esc(t.short)+'</b><br>'+t.tip+'<br><a href="'+D.page+'#p'+P+'q'+n+'" target="_blank" rel="noopener">Read the full answer ↗</a></div>';}).join('')+'</div>':'';
@@ -446,5 +446,5 @@ home();
 })();
 </script>
 <script src="abhyasa-live.js" defer></script>
-</body>
+<script defer src="/assets/case-briefs.js"></script></body>
 </html>
